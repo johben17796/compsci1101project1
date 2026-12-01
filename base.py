@@ -197,7 +197,7 @@ except IOError:
     leaderboard_file.seek(0)
 finally:
     lines: list[str] = leaderboard_file.readlines()
-    print(lines)
+    welcome.add_text(lines)
     line: str
     score: dict[str, int] = {}
     for line in lines:
@@ -212,6 +212,9 @@ finally:
     print(sorted_scores)
     name2: str
     score2: int
+    leaderboard_file.close() # Close and reopen as read? I do not know if this will work at all!
+    leaderboard_file: TextIO = open("jeopardy_leaderboard.txt", "w", encoding="UTF-8")
+    # leaderboard_file.truncate(0)
     for name2, score2 in sorted_scores.items():
             print(f"{name2} | ${score2}\n")
             leaderboard_file.write(f"{name2} | ${score2}\n")
