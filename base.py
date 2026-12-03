@@ -58,8 +58,6 @@ categories: dict[str, dict[str, tuple[str, str]]] = {
 
 daily_double = random.randint(0, 24)
 
-money: int = 0
-
 def ask_dollar_amount(dictionary: dict[str, tuple[str, str]]) -> str:
     """
     Called to ask for a dollar amount from the player and handle the input
@@ -206,6 +204,7 @@ def end_game(final_money: int) -> None:
         leaderboard_file.close()
 def main() -> None:
     first_time: bool = True
+    money: int = 0
     while len(categories) > 0:
         welcome: DisplayBox = DisplayBox()
         if first_time:
