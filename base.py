@@ -212,16 +212,21 @@ finally:
     print(sorted_scores)
     name2: str
     score2: int
-    leaderboard_file.close() # Close and reopen as read? I do not know if this will work at all!
+    leaderboard_file.close() # Close and reopen fixes a lot of errors we had before.
     leaderboard_file: TextIO = open("jeopardy_leaderboard.txt", "w", encoding="UTF-8")
     # leaderboard_file.truncate(0)
+    first_place: bool = True # to be used to make the first place score function differently
     for name2, score2 in sorted_scores.items():
-            print(f"{name2} | ${score2}\n")
+            if first_place:
+                print(DisplayBox("HIGH SCORE").add_text(f"{name2} | ${score2}"))
+                first_place = False
+            else:   
+                print(DisplayBox(f"{name2} | ${score2}"))
             leaderboard_file.write(f"{name2} | ${score2}\n")
-    #TODO: Add a sort of the scores
     #TODO: make this a function
-    #TODO: allow a user to add their name and their score to the leaderboard
     leaderboard_file.close()
+
+    
 
     
         
@@ -230,4 +235,4 @@ finally:
 
 
 # if __name__ == "__main__":
-#     main() # fill this out DO NOT FORGET!!!! make it a main funciton! maybe need to reassign variables too D:
+#     main() # fill this out DO NOT FORGET!!!! make it a main function! maybe need to reassign variables too, to get them in scope D:
