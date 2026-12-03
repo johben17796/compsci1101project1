@@ -204,44 +204,37 @@ def end_game(final_money: int) -> None:
                 leaderboard_file.write(f"{name2} | ${score2}\n")
         #TODO: make this a function
         leaderboard_file.close()
-# def main() -> None:
-first_time: bool = True
-while len(categories) > 0:
-    welcome: DisplayBox = DisplayBox()
-    if first_time:
-        welcome.add_text("Welcome to Jeopardy! Collect as much money as possible by")
-        welcome.add_text("answering questions correctly! Your categories are:")
-        first_time = False
+def main() -> None:
+    first_time: bool = True
+    while len(categories) > 0:
+        welcome: DisplayBox = DisplayBox()
+        if first_time:
+            welcome.add_text("Welcome to Jeopardy! Collect as much money as possible by")
+            welcome.add_text("answering questions correctly! Your categories are:")
+            first_time = False
+        else:
+            welcome.add_text("Welcome back to Jeopardy! Your categories are:")
+        welcome.add_separator()
+        cat: str = "Wonders | Food | Books | Pop Culture | Music"
+        for category_name in categories:
+            if len(categories.get(category_name)) == 0:
+                cat = cat.replace(category_name.title(), "-" * len(category_name))
+        welcome.add_text(cat)
+        print(welcome)
+        # Prompt user for the category, looping back if it doesn't match a category
+        category: str = ""
+        while True:
+            category = input("> ").lower()
+            if category in categories and len(categories.get(category)) > 0:
+                break
+            print("Please input a valid category as shown above!")
+        money += ask_question()
+    if money >= 2000:
+        print(f"Congratulations! You have reached the end of Jeopardy.\nYou finished with a grand total of {money} dollars!")
+        #TODO. Allow a player to enter their name.
     else:
-        welcome.add_text("Welcome back to Jeopardy! Your categories are:")
-    welcome.add_separator()
-    cat: str = "Wonders | Food | Books | Pop Culture | Music"
-    for category_name in categories:
-        if len(categories.get(category_name)) == 0:
-            cat = cat.replace(category_name.title(), "-" * len(category_name))
-    welcome.add_text(cat)
-    print(welcome)
-    # Prompt user for the category, looping back if it doesn't match a category
-    category: str = ""
-    while True:
-        category = input("> ").lower()
-        if category in categories and len(categories.get(category)) > 0:
-            break
-        print("Please input a valid category as shown above!")
-    money += ask_question()
-if money >= 2000:
-    print(f"Congratulations! You have reached the end of Jeopardy.\nYou finished with a grand total of {money} dollars!")
-    #TODO. Allow a player to enter their name.
-else:
-    print(f"You lose!\nYou ran out of questions and only made {money} dollars.") #NOTE EDIT THIS TO MAKE MORE SENSE!!!
-end_game(money)
-    
+        print(f"You lose!\nYou ran out of questions and only made {money} dollars.") #NOTE EDIT THIS TO MAKE MORE SENSE!!!
+    end_game(money)
 
-    
-        
-    
-
-
-
-# if __name__ == "__main__":
-#     main() # fill this out DO NOT FORGET!!!! make it a main function! maybe need to reassign variables too, to get them in scope D:
+if __name__ == "__main__":
+    main()
