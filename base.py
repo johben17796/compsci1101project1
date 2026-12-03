@@ -159,6 +159,52 @@ def ask_question() -> int:
 
 #this runs the game until someone runs out of questions or earns a total of $4500
 # def main() -> None:   
+def end_game(final_money: int) -> None:
+    """
+    Called to end the game and handle leaderboards.
+
+    Parameters
+    ----------
+    final_money : int
+        the money that the player has, determines whether or not they get to post to the leaderboard.
+    """
+    try:
+        leaderboard_file: TextIO = open("jeopardy_leaderboard.txt", "r+", encoding="UTF-8")
+    except IOError:
+        print("No leaderboard already exists, creating default...")
+        leaderboard_file: TextIO = open("jeopardy_leaderboard.txt", "w+", encoding="UTF-8")
+        leaderboard_file.writelines(["Garrett | $3700\n", "Ollie | $2500\n", "Ben | $2100\n"])
+        leaderboard_file.seek(0)
+    finally:
+        lines: list[str] = leaderboard_file.readlines()
+        welcome.add_text(lines)
+        line: str
+        score: dict[str, int] = {}
+        for line in lines:
+            scores = line.split(" | ") # pipe as separator because that is consistent with the way the categories and values are laid out
+            print(scores)
+            score[scores[0]] = int(scores[1].strip(" $"))
+        if final_money >= 400: #placeholder amount, replace with our actually desired threshold.
+            submitted_username = input("Congratulations, you have earned enough money to be placed on the leaderboard!\nPlease enter your name: ")
+            score[submitted_username] = int(money)
+        sorted_scores = dict(sorted(score.items(), key=lambda x:x[1], reverse=True)) # cited from last link in the multi line comment at the top
+        print(sorted_scores)
+        name2: str
+        score2: int
+        leaderboard_file.close() # Close and reopen fixes a lot of errors we had before.
+        leaderboard_file: TextIO = open("jeopardy_leaderboard.txt", "w", encoding="UTF-8")
+        # leaderboard_file.truncate(0)
+        first_place: bool = True # to be used to make the first place score function differently
+        for name2, score2 in sorted_scores.items():
+                if first_place:
+                    print(DisplayBox("HIGH SCORE").add_text(f"{name2} | ${score2}"))
+                    first_place = False
+                else:   
+                    print(DisplayBox(f"{name2} | ${score2}"))
+                leaderboard_file.write(f"{name2} | ${score2}\n")
+        #TODO: make this a function
+        leaderboard_file.close()
+# def main() -> None:
 first_time: bool = True
 while len(categories) > 0 and money < 100:
     welcome: DisplayBox = DisplayBox()
@@ -185,47 +231,10 @@ while len(categories) > 0 and money < 100:
     money += ask_question()
 if money >= 4500:
     print(f"Congratulations! You have reached the end of Jeopardy.\nYou finished with a grand total of {money} dollars!")
-else:
     #TODO. Allow a player to enter their name.
+else:
     print(f"You lose!\nYou ran out of questions and only made {money} dollars.") #NOTE EDIT THIS TO MAKE MORE SENSE!!!
-try:
-    leaderboard_file: TextIO = open("jeopardy_leaderboard.txt", "r+", encoding="UTF-8")
-except IOError:
-    print("No leaderboard already exists, creating default...")
-    leaderboard_file: TextIO = open("jeopardy_leaderboard.txt", "w+", encoding="UTF-8")
-    leaderboard_file.writelines(["Garrett | $3700\n", "Ollie | $2500\n", "Ben | $2100\n"])
-    leaderboard_file.seek(0)
-finally:
-    lines: list[str] = leaderboard_file.readlines()
-    welcome.add_text(lines)
-    line: str
-    score: dict[str, int] = {}
-    for line in lines:
-        scores = line.split(" | ") # pipe as seperator because that is consistent with the way the categories and values are laid out
-        print(scores)
-        score[scores[0]] = int(scores[1].strip(" $"))
-    submitted_username = input("Congratulations, you have earned enough money to be placed on the leaderboard!\n Please enter your name: ")
-    # place above only if they earn enough money. out of it, to test.
-    
-    score[submitted_username] = int(money)
-    sorted_scores = dict(sorted(score.items(), key=lambda x:x[1], reverse=True)) # idk.
-    print(sorted_scores)
-    name2: str
-    score2: int
-    leaderboard_file.close() # Close and reopen fixes a lot of errors we had before.
-    leaderboard_file: TextIO = open("jeopardy_leaderboard.txt", "w", encoding="UTF-8")
-    # leaderboard_file.truncate(0)
-    first_place: bool = True # to be used to make the first place score function differently
-    for name2, score2 in sorted_scores.items():
-            if first_place:
-                print(DisplayBox("HIGH SCORE").add_text(f"{name2} | ${score2}"))
-                first_place = False
-            else:   
-                print(DisplayBox(f"{name2} | ${score2}"))
-            leaderboard_file.write(f"{name2} | ${score2}\n")
-    #TODO: make this a function
-    leaderboard_file.close()
-
+end_game(money)
     
 
     
