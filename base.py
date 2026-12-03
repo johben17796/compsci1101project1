@@ -56,163 +56,165 @@ categories: dict[str, dict[str, tuple[str, str]]] = {
     "pop culture": pop_culture,
     "music": music}
 
-daily_double = random.randint(0, 24)
+class JeopardyGame:
 
-def ask_dollar_amount(dictionary: dict[str, tuple[str, str]]) -> str:
-    """
-    Called to ask for a dollar amount from the player and handle the input
+    def __init__(self, categories: dict[str, dict[str, tuple[str, str]]]) -> None:
+        self.daily_double = random.randint(0, 24)
+        self.money = 0
+        self.category = None
+        self.categories = categories
+        self.first_time: bool = True
 
-    Parameters
-    ----------
-    dictionary : dict[str, tuple[str, str]]
-        The dictionary of the category is passed into the function.
-    
-    Returns
-    -------
-    str
-        The output is the selected dollar reward as a string. 
-        Gets fed into the ask_question function.
-    """
-    numbers: str = "100    |    200    |    300    |    400    |    500"
-    # Blank out the dollar amounts for already answered questions
-    for i in range(5):
-        if f"{(i + 1) * 100}" not in dictionary:
-            numbers = numbers.replace(f"{(i + 1) * 100}", "---")
-    print(DisplayBox("Now, please choose a $ amount. Your options are:")
-    .add_separator()
-    .add_text(numbers))
-    # Prompt user for the dollar amount, looping back if it is unavailable
-    output: str = ""
-    while True:
-        output = input("> ")
-        if output in dictionary:
-            break
-        print(DisplayBox("Please choose a number shown above"))
-    
-    return output
+    #this runs the game until someone runs out of questions or earns a total of $4500
+    # def main() -> None:
+    def end_game(self, final_money: int) -> None:
+        """
+        Called to end the game and handle leaderboards.
 
-category: str = ""
-
-def double_wager(user_money: int) -> str:
-    """
-    Asks the contestant for a wager, up to either their current amount
-    of money, or 1000 dollars if they have less 
-
-    Parameters
-    ----------
-    user_money : int
-        The amount of money the user has already earned.
-
-    Returns
-    -------
-    str
-        returns a string to be used in the ask_question function as the new
-        dollars, as opposed to the questions original value.
-    """
-
-    if user_money < 1000:
-        user_money = 1000
-    print(f"How much would you like to wager?\nYou can wager up to ${user_money}")
-    while True:
+        Parameters
+        ----------
+        final_money : int
+            the money that the player has, determines whether or not they get to post to the leaderboard.
+        """
         try:
-            wager: str = input()
-            if not (0 < int(wager) <= user_money):
-                raise IndexError
-            break
-        except IndexError:
-            print(f"You cannot bet that much! Try again.\nYou can wager up to ${user_money}")
-        except ValueError:
-            print(f"That is not a number, Try again.\nYou can wager up to ${user_money}")
-    return wager
+            leaderboard_file: TextIO = open("jeopardy_leaderboard.txt", "r+", encoding="UTF-8")
+        except IOError:
+            print("No leaderboard already exists, creating default...")
+            leaderboard_file: TextIO = open("jeopardy_leaderboard.txt", "w+", encoding="UTF-8")
+            leaderboard_file.writelines(["Garrett | $3700\n", "Ollie | $2500\n", "Ben | $2100\n"])
+            leaderboard_file.seek(0)
+        finally:
+            lines: list[str] = leaderboard_file.readlines()
+            line: str
+            score: dict[str, int] = {}
+            for line in lines:
+                scores = line.split(" | ") # pipe as separator because that is consistent with the way the categories and values are laid out
+                # print(scores)
+                score[scores[0]] = int(scores[1].strip(" $"))
+            if final_money >= 2000: #placeholder amount, replace with our actually desired threshold.
+                submitted_username = input("Congratulations, you have earned enough money to be placed on the leaderboard!\nPlease enter your name: ")
+                score[submitted_username] = int(self.money)
+            sorted_scores = dict(sorted(score.items(), key=lambda x:x[1], reverse=True)) # cited from last link in the multi line comment at the top
+            # print(sorted_scores)
+            name2: str
+            score2: int
+            leaderboard_file.close() # Close and reopen fixes a lot of errors we had before.
+            leaderboard_file: TextIO = open("jeopardy_leaderboard.txt", "w", encoding="UTF-8")
+            # leaderboard_file.truncate(0)
+            first_place: bool = True # to be used to make the first place score function differently
+            for name2, score2 in sorted_scores.items():
+                    if first_place:
+                        print(DisplayBox("HIGH SCORE").add_text(f"{name2} | ${score2}"))
+                        first_place = False
+                    else:   
+                        print(DisplayBox(f"{name2} | ${score2}"))
+                    leaderboard_file.write(f"{name2} | ${score2}\n")
+            #TODO: make this a function
+            leaderboard_file.close()
 
-def ask_question() -> int:
-    """
-    Asks the user the question, removing the entry from the category dictionary in the process.
-    If the question asked is the daily double, the user is redirected to ``base.double_wager``
+    def ask_dollar_amount(self, dictionary: dict[str, tuple[str, str]]) -> str:
+        """
+        Called to ask for a dollar amount from the player and handle the input
 
-    Returns
-    -------
-    int
-        The reward the player received for answering the question. Can be negative.
-    """
-    dictionary: dict[str, tuple[str, str]] = categories.get(category)
-    dollars: str = ask_dollar_amount(dictionary)
-    # this guy does double jeopardy
-    #             V
-    answer_index = (list(categories.keys()).index(category) * 5) + ((int(dollars) - 1) // 100)
-    question: tuple[str, str] = dictionary.pop(dollars) #gets rid of category when exhausted
-    if (answer_index == daily_double):
-        print("You've just hit the daily double!")
-        dollars = double_wager(money)
-    reward: int = 0
-    answer: str = input(question[0])
-    reward: int = 0
+        Parameters
+        ----------
+        dictionary : dict[str, tuple[str, str]]
+            The dictionary of the category is passed into the function.
+        
+        Returns
+        -------
+        str
+            The output is the selected dollar reward as a string. 
+            Gets fed into the ask_question function.
+        """
+        numbers: str = "100    |    200    |    300    |    400    |    500"
+        # Blank out the dollar amounts for already answered questions
+        for i in range(5):
+            if f"{(i + 1) * 100}" not in dictionary:
+                numbers = numbers.replace(f"{(i + 1) * 100}", "---")
+        print(DisplayBox("Now, please choose a $ amount. Your options are:")
+        .add_separator()
+        .add_text(numbers))
+        # Prompt user for the dollar amount, looping back if it is unavailable
+        output: str = ""
+        while True:
+            output = input("> ")
+            if output in dictionary:
+                break
+            print(DisplayBox("Please choose a number shown above"))
+        
+        return output
 
-    # if the answer is in the string, with any capitalization, add money. other, remove money
-    if question[1] in answer.lower():
-        reward += int(dollars)
-        print(f"Correct! You now have {money + reward} dollars.")
-    else:
-        reward -= int(dollars)
-        print(f"Incorrect! You now have {money + reward} dollars.")
-    return reward
+    def double_wager(self, user_money: int) -> str:
+        """
+        Asks the contestant for a wager, up to either their current amount
+        of money, or 1000 dollars if they have less 
 
-#this runs the game until someone runs out of questions or earns a total of $4500
-# def main() -> None:   
-def end_game(final_money: int) -> None:
-    """
-    Called to end the game and handle leaderboards.
+        Parameters
+        ----------
+        user_money : int
+            The amount of money the user has already earned.
 
-    Parameters
-    ----------
-    final_money : int
-        the money that the player has, determines whether or not they get to post to the leaderboard.
-    """
-    try:
-        leaderboard_file: TextIO = open("jeopardy_leaderboard.txt", "r+", encoding="UTF-8")
-    except IOError:
-        print("No leaderboard already exists, creating default...")
-        leaderboard_file: TextIO = open("jeopardy_leaderboard.txt", "w+", encoding="UTF-8")
-        leaderboard_file.writelines(["Garrett | $3700\n", "Ollie | $2500\n", "Ben | $2100\n"])
-        leaderboard_file.seek(0)
-    finally:
-        lines: list[str] = leaderboard_file.readlines()
-        welcome.add_text(lines)
-        line: str
-        score: dict[str, int] = {}
-        for line in lines:
-            scores = line.split(" | ") # pipe as separator because that is consistent with the way the categories and values are laid out
-            # print(scores)
-            score[scores[0]] = int(scores[1].strip(" $"))
-        if final_money >= 2000: #placeholder amount, replace with our actually desired threshold.
-            submitted_username = input("Congratulations, you have earned enough money to be placed on the leaderboard!\nPlease enter your name: ")
-            score[submitted_username] = int(money)
-        sorted_scores = dict(sorted(score.items(), key=lambda x:x[1], reverse=True)) # cited from last link in the multi line comment at the top
-        # print(sorted_scores)
-        name2: str
-        score2: int
-        leaderboard_file.close() # Close and reopen fixes a lot of errors we had before.
-        leaderboard_file: TextIO = open("jeopardy_leaderboard.txt", "w", encoding="UTF-8")
-        # leaderboard_file.truncate(0)
-        first_place: bool = True # to be used to make the first place score function differently
-        for name2, score2 in sorted_scores.items():
-                if first_place:
-                    print(DisplayBox("HIGH SCORE").add_text(f"{name2} | ${score2}"))
-                    first_place = False
-                else:   
-                    print(DisplayBox(f"{name2} | ${score2}"))
-                leaderboard_file.write(f"{name2} | ${score2}\n")
-        #TODO: make this a function
-        leaderboard_file.close()
-def main() -> None:
-    first_time: bool = True
-    money: int = 0
-    while len(categories) > 0:
+        Returns
+        -------
+        str
+            returns a string to be used in the ask_question function as the new
+            dollars, as opposed to the questions original value.
+        """
+
+        if user_money < 1000:
+            user_money = 1000
+        print(f"How much would you like to wager?\nYou can wager up to ${user_money}")
+        while True:
+            try:
+                wager: str = input()
+                if not (0 < int(wager) <= user_money):
+                    raise IndexError
+                break
+            except IndexError:
+                print(f"You cannot bet that much! Try again.\nYou can wager up to ${user_money}")
+            except ValueError:
+                print(f"That is not a number, Try again.\nYou can wager up to ${user_money}")
+        return wager
+    
+    def ask_question(self) -> int:
+        """
+        Asks the user the question, removing the entry from the category dictionary in the process.
+        If the question asked is the daily double, the user is redirected to ``base.double_wager``
+
+        Returns
+        -------
+        int
+            The reward the player received for answering the question. Can be negative.
+        """
+        dictionary: dict[str, tuple[str, str]] = categories.get(self.category)
+        dollars: str = self.ask_dollar_amount(dictionary)
+        # this guy does double jeopardy
+        #             V
+        answer_index = (list(categories.keys()).index(self.category) * 5) + ((int(dollars) - 1) // 100)
+        question: tuple[str, str] = dictionary.pop(dollars) #gets rid of category when exhausted
+        if (answer_index == self.daily_double):
+            print("You've just hit the daily double!")
+            dollars = self.double_wager(self.money)
+        reward: int = 0
+        answer: str = input(question[0])
+        reward: int = 0
+
+        # if the answer is in the string, with any capitalization, add money. other, remove money
+        if question[1] in answer.lower():
+            reward += int(dollars)
+            print(f"Correct! You now have {self.money + reward} dollars.")
+        else:
+            reward -= int(dollars)
+            print(f"Incorrect! You now have {self.money + reward} dollars.")
+        return reward
+    
+    def welcome_user(self):
         welcome: DisplayBox = DisplayBox()
-        if first_time:
+        if self.first_time:
             welcome.add_text("Welcome to Jeopardy! Collect as much money as possible by")
             welcome.add_text("answering questions correctly! Your categories are:")
-            first_time = False
+            self.first_time = False
         else:
             welcome.add_text("Welcome back to Jeopardy! Your categories are:")
         welcome.add_separator()
@@ -222,19 +224,28 @@ def main() -> None:
                 cat = cat.replace(category_name.title(), "-" * len(category_name))
         welcome.add_text(cat)
         print(welcome)
-        # Prompt user for the category, looping back if it doesn't match a category
-        while True:
-            category = input("> ").lower()
-            if category in categories and len(categories.get(category)) > 0:
-                break
-            print("Please input a valid category as shown above!")
-        money += ask_question()
-    if money >= 2000:
-        print(f"Congratulations! You have reached the end of Jeopardy.\nYou finished with a grand total of {money} dollars!")
-        #TODO. Allow a player to enter their name.
-    else:
-        print(f"You lose!\nYou ran out of questions and only made {money} dollars.") #NOTE EDIT THIS TO MAKE MORE SENSE!!!
-    end_game(money)
+
+    def begin_main_loop(self):
+        while len(self.categories) > 0:
+            self.welcome_user()
+            # Prompt user for the category, looping back if it doesn't match a category
+            while True:
+                self.category = input("> ").lower()
+                if self.category in self.categories and len(self.categories.get(self.category)) > 0:
+                    break
+                print("Please input a valid category as shown above!")
+            self.money += self.ask_question()
+        if self.money >= 2000:
+            print(f"Congratulations! You have reached the end of Jeopardy.\nYou finished with a grand total of {self.money} dollars!")
+            #TODO. Allow a player to enter their name.
+        else:
+            print(f"You lose!\nYou ran out of questions and only made {self.money} dollars.") #NOTE EDIT THIS TO MAKE MORE SENSE!!!
+        self.end_game(self.money)
+
+
+def main() -> None:
+    game = JeopardyGame(categories)
+    game.begin_main_loop()
 
 if __name__ == "__main__":
     main()
