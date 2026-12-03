@@ -91,6 +91,8 @@ def ask_dollar_amount(dictionary: dict[str, tuple[str, str]]) -> str:
     
     return output
 
+category: str = ""
+
 def double_wager(user_money: int) -> str:
     """
     Asks the contestant for a wager, up to either their current amount
@@ -221,7 +223,6 @@ def main() -> None:
         welcome.add_text(cat)
         print(welcome)
         # Prompt user for the category, looping back if it doesn't match a category
-        category: str = ""
         while True:
             category = input("> ").lower()
             if category in categories and len(categories.get(category)) > 0:
