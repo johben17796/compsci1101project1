@@ -182,13 +182,13 @@ def end_game(final_money: int) -> None:
         score: dict[str, int] = {}
         for line in lines:
             scores = line.split(" | ") # pipe as separator because that is consistent with the way the categories and values are laid out
-            print(scores)
+            # print(scores)
             score[scores[0]] = int(scores[1].strip(" $"))
         if final_money >= 2000: #placeholder amount, replace with our actually desired threshold.
             submitted_username = input("Congratulations, you have earned enough money to be placed on the leaderboard!\nPlease enter your name: ")
             score[submitted_username] = int(money)
         sorted_scores = dict(sorted(score.items(), key=lambda x:x[1], reverse=True)) # cited from last link in the multi line comment at the top
-        print(sorted_scores)
+        # print(sorted_scores)
         name2: str
         score2: int
         leaderboard_file.close() # Close and reopen fixes a lot of errors we had before.
