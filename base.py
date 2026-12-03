@@ -184,7 +184,7 @@ def end_game(final_money: int) -> None:
             scores = line.split(" | ") # pipe as separator because that is consistent with the way the categories and values are laid out
             print(scores)
             score[scores[0]] = int(scores[1].strip(" $"))
-        if final_money >= 400: #placeholder amount, replace with our actually desired threshold.
+        if final_money >= 2000: #placeholder amount, replace with our actually desired threshold.
             submitted_username = input("Congratulations, you have earned enough money to be placed on the leaderboard!\nPlease enter your name: ")
             score[submitted_username] = int(money)
         sorted_scores = dict(sorted(score.items(), key=lambda x:x[1], reverse=True)) # cited from last link in the multi line comment at the top
@@ -206,7 +206,7 @@ def end_game(final_money: int) -> None:
         leaderboard_file.close()
 # def main() -> None:
 first_time: bool = True
-while len(categories) > 0 and money < 100:
+while len(categories) > 0:
     welcome: DisplayBox = DisplayBox()
     if first_time:
         welcome.add_text("Welcome to Jeopardy! Collect as much money as possible by")
@@ -229,7 +229,7 @@ while len(categories) > 0 and money < 100:
             break
         print("Please input a valid category as shown above!")
     money += ask_question()
-if money >= 4500:
+if money >= 2000:
     print(f"Congratulations! You have reached the end of Jeopardy.\nYou finished with a grand total of {money} dollars!")
     #TODO. Allow a player to enter their name.
 else:
