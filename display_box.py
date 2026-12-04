@@ -53,7 +53,7 @@ class DisplayBox:
         self.text.append(self.separator())
         return self
 
-    def add_text(self, *lines) -> Self:
+    def add_text(self, *lines: list[str]) -> Self:
         """
         Adds all supplied lines to the DisplayBox's text, automatically formatting
         them in the process. All provided parameters must be representable as strings.
@@ -71,3 +71,17 @@ class DisplayBox:
             else:
                 self.text.append(f"|{" " * spaces}{line}{" " * spaces}|\n")
         return self
+
+    def add_list(self, *elements: list, spaces: int=3) -> Self:
+        """
+        Adds the supplied list to the DisplayBox's text as a single line, automatically
+        adding a "pipe" ( | ) between each entry.
+
+        Returns Self
+        -------
+        """
+        line = ""
+        for text in elements[0]:
+            line += f"{" " * spaces}{text}{" " * spaces}|"
+        line = line[spaces:(-1 * (spaces + 1))]
+        return self.add_text(line)
