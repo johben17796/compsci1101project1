@@ -212,10 +212,8 @@ class JeopardyGame:
             leaderboard_file.seek(0)
         finally:
             scores: dict[str, int] = self.parse_leaderboard(leaderboard_file)
-            # print(sorted_scores)
             leaderboard_file.close() # Close and reopen fixes a lot of errors we had before.
             leaderboard_file: TextIO = open("jeopardy_leaderboard.txt", "w", encoding="UTF-8")
-            # leaderboard_file.truncate(0)
             first_place: bool = True # to be used to make the first place score function differently
             for name2, score2 in scores.items():
                 if first_place:
@@ -224,7 +222,6 @@ class JeopardyGame:
                 else:
                     print(DisplayBox(f"{name2} | ${score2}"))
                 leaderboard_file.write(f"{name2} | ${score2}\n")
-            #TODO: make this a function
             leaderboard_file.close()
 
     def parse_leaderboard(self, file: TextIO) -> dict[str, int]:
