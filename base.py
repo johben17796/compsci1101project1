@@ -80,7 +80,6 @@ class JeopardyGame:
                 self.questions.pop(category_name)
         if self.money >= 2000:
             print(f"Congratulations! You have reached the end of Jeopardy.\nYou finished with a grand total of {self.money} dollars!")
-            #TODO. Allow a player to enter their name.
         else:
             print(f"You lose!\nYou ran out of questions and only made {self.money} dollars.")
         self.end_game()
@@ -101,7 +100,8 @@ class JeopardyGame:
 
     def welcome_user(self) -> None:
         """
-        _summary_
+        Displays a simple welcome display box to the user. If no questions have been answered, a
+        short introduction to the game is given as well.
         """
         display: DisplayBox = DisplayBox()
         if self.get_remaining_questions() == 25:
@@ -214,7 +214,7 @@ class JeopardyGame:
             scores: dict[str, int] = self.parse_leaderboard(leaderboard_file)
             leaderboard_file.close() # Close and reopen fixes a lot of errors we had before.
             leaderboard_file: TextIO = open("jeopardy_leaderboard.txt", "w", encoding="UTF-8")
-            first_place: bool = True # to be used to make the first place score function differently
+            first_place: bool = True # used to make the first place score display differently
             for name2, score2 in scores.items():
                 if first_place:
                     print(DisplayBox("HIGH SCORE").add_text(f"{name2} | ${score2}"))
@@ -226,7 +226,9 @@ class JeopardyGame:
 
     def parse_leaderboard(self, file: TextIO) -> dict[str, int]:
         """
-        Parses the provided leaderboard file and returns the contents as a dict.
+        Parses the provided leaderboard file, asks the user for their name if they qualify to be
+        added to the leaderboard, and returns the contents as a dict, sorted highest to lowest by
+        final money won.
 
         Parameters
         ----------
@@ -242,7 +244,6 @@ class JeopardyGame:
         score: dict[str, int] = {}
         for line in lines:
             scores = line.split(" | ")
-            # print(scores)
             score[scores[0]] = int(scores[1].strip(" $"))
         if self.money >= 2000:
             submitted_username = input("Congratulations, you have earned enough money to be placed on the leaderboard!\nPlease enter your name: ")
